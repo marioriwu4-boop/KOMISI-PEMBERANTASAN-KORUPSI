@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tambah Pegawai - SIMPEG KPK</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">KPK</div>
+      <div class="brand-text">
+        <h2>SIMPEG KPK</h2>
+        <p>Sistem Informasi Kepegawaian</p>
+      </div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="index.html">Dashboard Utama</a></li>
+      <li><a href="pegawai.html">Data Pegawai</a></li>
+      <li><a href="tambah-pegawai.html" class="active">Tambah Pegawai</a></li>
+      <li><a href="absensi.html">Absensi & Integritas</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      Biro Sumber Daya Manusia<br />
+      Komisi Pemberantasan Korupsi RI
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h1>Registrasi Pegawai Baru</h1>
+        <p>Tambahkan data ASN/Pegawai baru di lingkungan Komisi Pemberantasan Korupsi.</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <form id="formTambahPegawai">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="nip">Nomor Induk Pegawai (NIP)</label>
+            <input type="text" id="nip" required placeholder="Contoh: 199204152018011003" />
+          </div>
+          <div class="form-group">
+            <label for="nama">Nama Lengkap & Gelar</label>
+            <input type="text" id="nama" required placeholder="Contoh: Hendra Wijaya, S.H., M.H." />
+          </div>
+          <div class="form-group">
+            <label for="jabatan">Jabatan Fungsional / Struktural</label>
+            <input type="text" id="jabatan" required placeholder="Contoh: Penyelidik Muda / Jaksa Penuntut" />
+          </div>
+          <div class="form-group">
+            <label for="unit">Unit Kerja / Kedeputian</label>
+            <select id="unit" required>
+              <option value="Kedeputian Penindakan dan Eksekusi">Kedeputian Penindakan dan Eksekusi</option>
+              <option value="Kedeputian Pencegahan dan Monitoring">Kedeputian Pencegahan dan Monitoring</option>
+              <option value="Kedeputian Pendidikan dan Peran Serta Masyarakat">Kedeputian Pendidikan dan Peran Serta Masyarakat</option>
+              <option value="Kedeputian Koordinasi dan Supervisi">Kedeputian Koordinasi dan Supervisi</option>
+              <option value="Kedeputian Informasi dan Data">Kedeputian Informasi dan Data</option>
+              <option value="Sekretariat Jenderal">Sekretariat Jenderal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="status">Status Kepegawaian</label>
+            <select id="status" required>
+              <option value="Aktif">Aktif</option>
+              <option value="Tugas Belajar">Tugas Belajar</option>
+              <option value="Cuti">Cuti</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="lhkpn">Status Pelaporan LHKPN</label>
+            <select id="lhkpn" required>
+              <option value="Sudah Lapor">Sudah Lapor</option>
+              <option value="Proses Verifikasi">Proses Verifikasi</option>
+              <option value="Belum Lapor">Belum Lapor</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Simpan Data Pegawai</button>
+          <a href="pegawai.html" class="btn btn-dark">Batal</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById("formTambahPegawai").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const pegawaiList = JSON.parse(localStorage.getItem("kpk_pegawai")) || [];
+
+      const pegawaiBaru = {
+        nip: document.getElementById("nip").value.trim(),
+        nama: document.getElementById("nama").value.trim(),
+        jabatan: document.getElementById("jabatan").value.trim(),
+        unit: document.getElementById("unit").value,
+        status: document.getElementById("status").value,
+        lhkpn: document.getElementById("lhkpn").value
+      };
+
+      pegawaiList.push(pegawaiBaru);
+      localStorage.setItem("kpk_pegawai", JSON.stringify(pegawaiList));
+      alert("Data pegawai berhasil disimpan!");
+      window.location.href = "pegawai.html";
+    });
+  </script>
+</body>
+</html>

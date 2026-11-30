@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Pegawai - SIMPEG KPK</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">KPK</div>
+      <div class="brand-text">
+        <h2>SIMPEG KPK</h2>
+        <p>Sistem Informasi Kepegawaian</p>
+      </div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="index.html">Dashboard Utama</a></li>
+      <li><a href="pegawai.html" class="active">Data Pegawai</a></li>
+      <li><a href="tambah-pegawai.html">Tambah Pegawai</a></li>
+      <li><a href="absensi.html">Absensi & Integritas</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      Biro Sumber Daya Manusia<br />
+      Komisi Pemberantasan Korupsi RI
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h1>Direktori Pegawai KPK</h1>
+        <p>Kelola data induk aparatur, jabatan fungsional, dan kepatuhan LHKPN.</p>
+      </div>
+      <a href="tambah-pegawai.html" class="btn btn-primary">+ Tambah Pegawai</a>
+    </header>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Daftar Seluruh Pegawai</h2>
+        <input type="text" id="searchInput" class="search-box" placeholder="Cari NIP, nama, atau unit..." />
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>NIP</th>
+              <th>Nama Lengkap</th>
+              <th>Jabatan</th>
+              <th>Unit Kerja</th>
+              <th>Status</th>
+              <th>LHKPN</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="pegawaiTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let pegawaiList = JSON.parse(localStorage.getItem("kpk_pegawai")) || [];
+
+    function renderTable(data) {
+      const tbody = document.getElementById("pegawaiTableBody");
+      tbody.innerHTML = "";
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Data pegawai tidak ditemukan.</td></tr>`;
+        return;
+      }
+
+      data.forEach((p, index) => {
+        const statusBadge = p.status === "Aktif" ? "badge-green" : "badge-yellow";
+        const lhkpnBadge = p.lhkpn === "Sudah Lapor" ? "badge-green" : "badge-red";
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${p.nip}</strong></td>
+            <td>${p.nama}</td>
+            <td>${p.jabatan}</td>
+            <td>${p.unit}</td>
+            <td><span class="badge ${statusBadge}">${p.status}</span></td>
+            <td><span class="badge ${lhkpnBadge}">${p.lhkpn}</span></td>
+            <td>
+              <button class="btn btn-danger" onclick="hapusPegawai('${p.nip}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function hapusPegawai(nip) {
+      if (confirm("Yakin ingin menghapus data pegawai dengan NIP " + nip + "?")) {
+        pegawaiList = pegawaiList.filter(p => p.nip !== nip);
+        localStorage.setItem("kpk_pegawai", JSON.stringify(pegawaiList));
+        renderTable(pegawaiList);
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", function (e) {
+      const keyword = e.target.value.toLowerCase();
+      const filtered = pegawaiList.filter(p =>
+        p.nip.toLowerCase().includes(keyword) ||
+        p.nama.toLowerCase().includes(keyword) ||
+        p.jabatan.toLowerCase().includes(keyword) ||
+        p.unit.toLowerCase().includes(keyword)
+      );
+      renderTable(filtered);
+    });
+
+    renderTable(pegawaiList);
+  </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - SIMPEG KPK</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">KPK</div>
+      <div class="brand-text">
+        <h2>SIMPEG KPK</h2>
+        <p>Sistem Informasi Kepegawaian</p>
+      </div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="index.html" class="active">Dashboard Utama</a></li>
+      <li><a href="pegawai.html">Data Pegawai</a></li>
+      <li><a href="tambah-pegawai.html">Tambah Pegawai</a></li>
+      <li><a href="absensi.html">Absensi & Integritas</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      Biro Sumber Daya Manusia<br />
+      Komisi Pemberantasan Korupsi RI
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h1>Dashboard Kepegawaian</h1>
+        <p>Ringkasan sumber daya manusia, kepatuhan LHKPN, dan kehadiran pegawai KPK.</p>
+      </div>
+      <div class="user-pill">
+        <span class="dot-live"></span> Admin Biro SDM
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-title">Total Pegawai Aktif</div>
+        <div class="stat-value" id="statTotalPegawai">0</div>
+        <div class="stat-desc">Seluruh kedeputian & sekretariat</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-title">Kepatuhan LHKPN</div>
+        <div class="stat-value" id="statLhkpn">100%</div>
+        <div class="stat-desc">Pelaporan harta kekayaan periodik</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-title">Hadir Hari Ini</div>
+        <div class="stat-value" id="statHadir">0</div>
+        <div class="stat-desc">Presensi biometrik & tugas luar</div>
+      </div>
+      <div class="stat-card dark">
+        <div class="stat-title">Kedeputian Penindakan</div>
+        <div class="stat-value" id="statPenindakan">0</div>
+        <div class="stat-desc">Penyelidik, penyidik & penuntut</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Pegawai Terbaru Terdaftar</h2>
+        <a href="tambah-pegawai.html" class="btn btn-primary">+ Tambah Pegawai Baru</a>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>NIP</th>
+              <th>Nama Lengkap</th>
+              <th>Jabatan</th>
+              <th>Unit Kerja / Kedeputian</th>
+              <th>Status LHKPN</th>
+            </tr>
+          </thead>
+          <tbody id="recentPegawaiTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const defaultPegawai = [
+      { nip: "198405122010011001", nama: "Ardiansyah Pratama, S.H., M.H.", jabatan: "Penyidik Utama", unit: "Kedeputian Penindakan dan Eksekusi", status: "Aktif", lhkpn: "Sudah Lapor" },
+      { nip: "198811232012012004", nama: "Nadia Kusumawardani, S.E., Ak.", jabatan: "Auditor Forensik", unit: "Kedeputian Pencegahan dan Monitoring", status: "Aktif", lhkpn: "Sudah Lapor" },
+      { nip: "199002142015011009", nama: "Rizky Ramadhan, S.Kom., M.T.I.", jabatan: "Analis Keamanan Siber", unit: "Kedeputian Informasi dan Data", status: "Aktif", lhkpn: "Sudah Lapor" },
+      { nip: "198607092011012002", nama: "Siti Rahmawati, S.Psi.", jabatan: "Analis SDM Aparatur", unit: "Sekretariat Jenderal", status: "Tugas Belajar", lhkpn: "Proses Verifikasi" }
+    ];
+
+    if (!localStorage.getItem("kpk_pegawai")) {
+      localStorage.setItem("kpk_pegawai", JSON.stringify(defaultPegawai));
+    }
+
+    const pegawaiList = JSON.parse(localStorage.getItem("kpk_pegawai")) || [];
+    const absensiList = JSON.parse(localStorage.getItem("kpk_absensi")) || [];
+
+    document.getElementById("statTotalPegawai").textContent = pegawaiList.length;
+    const penindakanCount = pegawaiList.filter(p => p.unit.includes("Penindakan")).length;
+    document.getElementById("statPenindakan").textContent = penindakanCount;
+
+    const sudahLapor = pegawaiList.filter(p => p.lhkpn === "Sudah Lapor").length;
+    const persenLhkpn = pegawaiList.length ? Math.round((sudahLapor / pegawaiList.length) * 100) : 0;
+    document.getElementById("statLhkpn").textContent = persenLhkpn + "%";
+
+    const hadirCount = absensiList.filter(a => a.keterangan === "Hadir" || a.keterangan === "Tugas Luar (OTT/Penyidikan)").length;
+    document.getElementById("statHadir").textContent = hadirCount || pegawaiList.length;
+
+    const tbody = document.getElementById("recentPegawaiTable");
+    pegawaiList.slice(-5).reverse().forEach(p => {
+      const badgeClass = p.lhkpn === "Sudah Lapor" ? "badge-green" : "badge-yellow";
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${p.nip}</strong></td>
+          <td>${p.nama}</td>
+          <td>${p.jabatan}</td>
+          <td>${p.unit}</td>
+          <td><span class="badge ${badgeClass}">${p.lhkpn}</span></td>
+        </tr>
+      `;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absensi & Integritas - SIMPEG KPK</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">KPK</div>
+      <div class="brand-text">
+        <h2>SIMPEG KPK</h2>
+        <p>Sistem Informasi Kepegawaian</p>
+      </div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="index.html">Dashboard Utama</a></li>
+      <li><a href="pegawai.html">Data Pegawai</a></li>
+      <li><a href="tambah-pegawai.html">Tambah Pegawai</a></li>
+      <li><a href="absensi.html" class="active">Absensi & Integritas</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      Biro Sumber Daya Manusia<br />
+      Komisi Pemberantasan Korupsi RI
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h1>Presensi Harian & Surat Tugas</h1>
+        <p>Pencatatan kehadiran di Gedung Merah Putih KPK serta penugasan lapangan.</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Catat Presensi Hari Ini</h2>
+      </div>
+      <form id="formAbsensi">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="pilihPegawai">Pilih Pegawai</label>
+            <select id="pilihPegawai" required></select>
+          </div>
+          <div class="form-group">
+            <label for="keterangan">Status Kehadiran</label>
+            <select id="keterangan" required>
+              <option value="Hadir">Hadir (Gedung Merah Putih)</option>
+              <option value="Tugas Luar (OTT/Penyidikan)">Tugas Luar (Penyelidikan/Penyidikan)</option>
+              <option value="Sidang Tipikor">Pendampingan Sidang Tipikor</option>
+              <option value="Izin / Cuti">Izin / Cuti</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="jamMasuk">Waktu Presensi</label>
+            <input type="time" id="jamMasuk" value="07:30" required />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Catat Kehadiran</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Log Kehadiran Pegawai</h2>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>NIP</th>
+              <th>Nama Pegawai</th>
+              <th>Jam</th>
+              <th>Status Kehadiran</th>
+            </tr>
+          </thead>
+          <tbody id="absensiTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const pegawaiList = JSON.parse(localStorage.getItem("kpk_pegawai")) || [];
+    let absensiList = JSON.parse(localStorage.getItem("kpk_absensi")) || [
+      { tanggal: new Date().toLocaleDateString("id-ID"), nip: "198405122010011001", nama: "Ardiansyah Pratama, S.H., M.H.", jam: "07:15", keterangan: "Tugas Luar (OTT/Penyidikan)" },
+      { tanggal: new Date().toLocaleDateString("id-ID"), nip: "198811232012012004", nama: "Nadia Kusumawardani, S.E., Ak.", jam: "07:28", keterangan: "Hadir" }
+    ];
+
+    const selectPegawai = document.getElementById("pilihPegawai");
+    pegawaiList.forEach(p => {
+      selectPegawai.innerHTML += `<option value="${p.nip}|${p.nama}">${p.nip} - ${p.nama}</option>`;
+    });
+
+    function renderAbsensi() {
+      const tbody = document.getElementById("absensiTableBody");
+      tbody.innerHTML = "";
+      absensiList.slice().reverse().forEach(a => {
+        const badge = a.keterangan === "Izin / Cuti" ? "badge-yellow" : "badge-green";
+        tbody.innerHTML += `
+          <tr>
+            <td>${a.tanggal}</td>
+            <td><strong>${a.nip}</strong></td>
+            <td>${a.nama}</td>
+            <td>${a.jam} WIB</td>
+            <td><span class="badge ${badge}">${a.keterangan}</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    document.getElementById("formAbsensi").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const [nip, nama] = document.getElementById("pilihPegawai").value.split("|");
+      absensiList.push({
+        tanggal: new Date().toLocaleDateString("id-ID"),
+        nip,
+        nama,
+        jam: document.getElementById("jamMasuk").value,
+        keterangan: document.getElementById("keterangan").value
+      });
+      localStorage.setItem("kpk_absensi", JSON.stringify(absensiList));
+      renderAbsensi();
+    });
+
+    renderAbsensi();
+  </script>
+</body>
+</html>
